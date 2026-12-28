@@ -10,7 +10,7 @@
 
 ## Set Up in One Paste
 
-You need Hermes 1.1.2 or newer, the [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) (`agy`), and a Google account with Antigravity access. Tested on macOS with `agy` 1.6.4; Linux and Windows are untested.
+You need Hermes 1.1.2 or newer, the [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) (`agy`), and a Google account with Antigravity access. Named routes such as `agy-coder` also need the `advanced-delegation` plugin from the Hermes marketplace; both setups below install it. Tested on macOS with `agy` 1.6.4; Linux and Windows are untested.
 
 Paste this into a Hermes chat. Your agent does the setup and asks before anything that matters.
 
@@ -26,10 +26,11 @@ Read its README first, then do these steps in order. Stop and tell me if one fai
 5. Run `hermes agy-subagent doctor` and fix what it reports.
 6. Show me the models from `agy models`. Suggest one for coding and one for reviews, and let me choose.
 7. Back up my Hermes config file, then look at `hermes config get delegation`.
-   - If the backend is `model_map`, add two options to delegation.backends.model_map.options with `hermes config set`. That command replaces the whole list, so include every option I already have, unchanged:
+   - Named routes need the `advanced-delegation` plugin from the Hermes marketplace. Check it with `hermes plugins list`.
+   - If the backend is `model_map` and that plugin is enabled, add two options to delegation.backends.model_map.options with `hermes config set`. That command replaces the whole list, so include every option I already have, unchanged:
      - name `agy-coder`, provider `antigravity-subagent`, my coding model, description "Google Antigravity. Edits files and runs commands"
      - name `agy-review`, provider `antigravity-subagent-readonly`, my review model, description "Google Antigravity, read-only. Reviews and research"
-   - Otherwise, explain my two choices and let me pick: install the `advanced-delegation` plugin to use named routes, or set `delegation.backend` to `antigravity` so subagents use agy by default.
+   - Otherwise, explain my two choices and let me pick: use named routes (run `hermes plugins install advanced-delegation --enable`, set `delegation.backend` to `model_map`, then add the two options above), or set `delegation.backend` to `antigravity` so subagents use agy by default.
    Do not change my main model or my default route.
 8. Ask if any skills or tools should stay private from Google, and add their names or patterns to the plugin's `hermes_tools_exclude` setting.
 9. Show me what changed, where the backup is and how to undo it. Then tell me to restart Hermes, open a new chat and send: "Use agy-review to summarise this project in five lines." If I chose the `antigravity` backend, use: "Delegate a read-only review: summarise this project in five lines."
@@ -48,6 +49,8 @@ hermes agy-subagent doctor
 **2. Choose how tasks reach `agy`**
 
 *Option A: named routes (recommended).* You or Hermes pick `agy-coder` or `agy-review` for each task.
+
+**Requires the `advanced-delegation` plugin** from the Hermes marketplace. The first command below installs it; skip that line if you already have it.
 
 > [!WARNING]
 > The last command replaces your whole route list. If `hermes config get delegation.backends.model_map.options` already shows routes, add the two new ones in **Settings → Models → Subagents** instead.
