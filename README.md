@@ -2,7 +2,7 @@
 
 **Put your Google AI plan to work inside [Hermes Agent](https://github.com/NousResearch/hermes-agent).** Hermes plans and stays in charge. Google Antigravity's official `agy` CLI does the work as a native Hermes subagent, in the background, while you keep chatting.
 
-[Set up in one paste](#set-up-in-one-paste) · [Google's terms](#built-to-follow-googles-terms) · [Features](#features) · [Privacy and safety](#privacy-and-safety) · [Reference](docs/REFERENCE.md)
+[Set up in one paste](#set-up-in-one-paste) · [Manual install](#manual-install) · [Google's terms](#built-to-follow-googles-terms) · [Features](#features) · [Privacy and safety](#privacy-and-safety) · [Reference](docs/REFERENCE.md)
 
 > You: *Use agy-coder to build the settings screen, and agy-review to check the login code.*
 >
@@ -35,8 +35,9 @@ Read its README first, then do these steps in order. Stop and tell me if one fai
 9. Show me what changed, where the backup is and how to undo it. Then tell me to restart Hermes, open a new chat and send: "Use agy-review to summarise this project in five lines." If I chose the `antigravity` backend, use: "Delegate a read-only review: summarise this project in five lines."
 ```
 
-<details>
-<summary><b>Prefer to do it by hand?</b></summary>
+## Manual Install
+
+**1. Sign in and install**
 
 ```bash
 agy login
@@ -44,14 +45,46 @@ hermes plugins install HashemHady/hermes-antigravity-subagent#antigravity-subage
 hermes agy-subagent doctor
 ```
 
-Then choose how tasks reach `agy`:
+**2. Choose how tasks reach `agy`**
 
-- **Named routes (recommended).** Install the `advanced-delegation` plugin if you don't have it. In **Settings → Models → Subagents**, add a route with the provider **Antigravity Subagent (agy)**, and another with **Antigravity Subagent, read-only (agy)**.
-- **`agy` by default.** Run `hermes config set delegation.backend antigravity`. Tasks can still opt out with `executor: "hermes"`.
+*Option A: named routes (recommended).* You or Hermes pick `agy-coder` or `agy-review` for each task.
 
-Restart Hermes and start a new chat.
+> [!WARNING]
+> The last command replaces your whole route list. If `hermes config get delegation.backends.model_map.options` already shows routes, add the two new ones in **Settings → Models → Subagents** instead.
 
-</details>
+```bash
+hermes plugins install advanced-delegation --enable
+hermes config set delegation.backend model_map
+hermes config set delegation.backends.model_map.options '[
+  {"name": "agy-coder", "description": "Google Antigravity. Edits files and runs commands", "provider": "antigravity-subagent", "model": "gemini-4-neon-high"},
+  {"name": "agy-review", "description": "Google Antigravity, read-only. Reviews and research", "provider": "antigravity-subagent-readonly", "model": "gemini-4-neon-high"}
+]'
+```
+
+Run `agy models` to see the models your plan offers, and change `gemini-4-neon-high` if you want another.
+
+*Option B: `agy` for every subagent.* Tasks can still opt out with `executor: "hermes"`.
+
+```bash
+hermes config set delegation.backend antigravity
+```
+
+**3. Restart Hermes and start a new chat**, then try:
+
+```text
+Use agy-review to summarise this project in five lines.
+```
+
+With option B, say "Delegate a read-only review" instead of naming a route.
+
+**Update or remove**
+
+```bash
+hermes plugins update antigravity-subagent
+hermes plugins disable antigravity-subagent
+```
+
+After disabling it, remove the two routes, or set `delegation.backend` back to what it was.
 
 ## Built to Follow Google's Terms
 
@@ -140,14 +173,6 @@ The [reference](docs/REFERENCE.md) has the full rules, disclosures and error cod
 - Pick reasoning effort through the model name, such as `gemini-4-neon-high`.
 - `agy` cannot launch more subagents.
 - The plugin uses some Hermes internals because the public plugin SDK has no equivalent yet. A Hermes update can break it; if that happens, run `/agy doctor` and open an issue.
-
-## Uninstall
-
-```bash
-hermes plugins disable antigravity-subagent
-```
-
-Then remove the routes you added, or set `delegation.backend` back to what it was.
 
 ## Development
 
