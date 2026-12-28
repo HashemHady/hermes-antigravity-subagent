@@ -1,6 +1,6 @@
 name: antigravity-subagent-provider
 kind: model-provider
-version: 0.3.0
+version: 0.3.1
 manifest_version: 2
 description: >-
   Subagent-only provider entries for Google Antigravity (agy): one that can edit, one read-only.

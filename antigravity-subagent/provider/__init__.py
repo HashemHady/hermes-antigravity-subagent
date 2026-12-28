@@ -314,7 +314,7 @@ def _discover_via_acp(agy_bin: str, env: Mapping[str, str], timeout: float = 8.0
             "params": {
                 "protocolVersion": 1,
                 "clientCapabilities": {},
-                "clientInfo": {"name": "hermes-antigravity-subagent", "version": "0.3.0"},
+                "clientInfo": {"name": "hermes-antigravity-subagent", "version": "0.3.1"},
             },
         })
         init_msg = _read_response(1)

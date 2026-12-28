@@ -880,7 +880,7 @@ def run_acp(
                 "clientInfo": {
                     "name": "hermes-antigravity-subagent",
                     "title": "Hermes Antigravity Subagent",
-                    "version": "0.3.0",
+                    "version": "0.3.1",
                 },
             },
         )

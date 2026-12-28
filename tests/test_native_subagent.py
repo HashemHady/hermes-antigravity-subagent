@@ -183,6 +183,36 @@ def test_plugin_hook_findings_and_blocks_reach_agy(run, monkeypatch):
     assert "plugin says no" in run.sent("session/prompt")[-1]["params"]["prompt"][0]["text"]
 
 
+def test_edits_reach_hooks_with_the_argument_names_of_hermes_patch(tmp_path: Path, monkeypatch):
+    child = host.Child("sa-1", SimpleNamespace())
+    monkeypatch.setattr(host.Child, "workdir", lambda _: str(tmp_path))
+    path = str(tmp_path / "a.py")
+
+    def seen(**args: Any) -> Any:
+        return child._as_hermes_tool({"kind": "edit", "name": "edit_file", "args": {"Path": path, **args}})
+
+    one = {"path": path, "old_string": "a", "new_string": "b"}
+    assert seen(Target="a", Replacement="b") == ("patch", [one], [path])
+    several = seen(Edits=[{"Target": "a", "Replacement": "b"}, {"Target": "c", "Replacement": "d"}])
+    assert several == ("patch", [one, {"path": path, "old_string": "c", "new_string": "d"}], [path])
+    assert "secret" in seen(NewShape="secret")[1][0]["new_string"]  # hooks still see text in a shape we do not know
+
+
+def test_a_hook_can_refuse_any_one_of_several_edits(tmp_path: Path, monkeypatch):
+    from agent import inline_tool_executors
+    from hermes_cli import plugins
+
+    monkeypatch.setattr(host.Child, "workdir", lambda _: str(tmp_path))
+    monkeypatch.setattr(inline_tool_executors, "tool_hook_ids", lambda *_: {})
+    monkeypatch.setattr(plugins, "_dispatch_pre_tool_call_hooks",
+                        lambda _tool, args, **_: ("no secrets" if "KEY" in args["new_string"] else None, None))
+    child = host.Child("sa-1", SimpleNamespace())
+    call = {"kind": "edit", "name": "edit_file", "args": {"Path": "a.py", "Edits": [{"Target": "a", "Replacement": "b"}]}}
+    assert child.hook_block(call) is None
+    call["args"]["Edits"].append({"Target": "c", "Replacement": "KEY"})
+    assert child.hook_block(call) == "no secrets"
+
+
 def test_message_refused_during_a_permission_question_is_sent_again(run):
     run.child.steering.append("BUSY note")
     run.ask(run.make(), "Do the task")

@@ -269,7 +269,7 @@ class AgySubagentClient:
         """`(conversation, resumed)`: this subagent's own `agy` conversation when it has one."""
         self._call(connection, "initialize", {
             "protocolVersion": 1, "clientCapabilities": {},
-            "clientInfo": {"name": "hermes-antigravity-subagent", "title": "Hermes Antigravity Subagent", "version": "0.3.0"},
+            "clientInfo": {"name": "hermes-antigravity-subagent", "title": "Hermes Antigravity Subagent", "version": "0.3.1"},
         })
         known = self._store.get(session_id)
         if known:

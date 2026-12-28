@@ -1,5 +1,5 @@
 name: antigravity-subagent
-version: 0.3.0
+version: 0.3.1
 manifest_version: 2
 description: >-
   Run native Hermes subagents in Google Antigravity's unmodified agy CLI on your Google AI plan:

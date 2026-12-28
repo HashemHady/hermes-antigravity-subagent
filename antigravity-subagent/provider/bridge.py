@@ -171,7 +171,7 @@ class ToolBridge:
         if method == "initialize":
             return {"result": {
                 "protocolVersion": params.get("protocolVersion") or "2025-06-18", "capabilities": {"tools": {}},
-                "serverInfo": {"name": SERVER_NAME, "version": "0.3.0"},
+                "serverInfo": {"name": SERVER_NAME, "version": "0.3.1"},
             }}
         if method == "ping":
             return {"result": {}}

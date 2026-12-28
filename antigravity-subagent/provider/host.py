@@ -38,6 +38,19 @@ def delegation_settings() -> Mapping[str, Any]:
     return section if isinstance(section, Mapping) else {}
 
 
+def _as_patch(path: str, change: Any) -> dict[str, Any]:
+    """One `agy` edit with the argument names of Hermes' `patch`. Hooks check these names and read the new text."""
+    if isinstance(change, Mapping) and "Target" in change and "Replacement" in change:
+        return {"path": path, "old_string": str(change["Target"]), "new_string": str(change["Replacement"])}
+    # A shape this version does not know: show hooks all of it, so none of the new text goes unchecked.
+    return {"path": path, "old_string": "", "new_string": json.dumps(change, ensure_ascii=False, default=str)}
+
+
+def _as_one(changes: list[dict[str, Any]]) -> dict[str, Any]:
+    """Several edits of one file as a single `patch`, for hooks that run once after the file was changed."""
+    return {"path": changes[0]["path"], **{k: "\n".join(c[k] for c in changes) for k in ("old_string", "new_string")}}
+
+
 class Child:
     """The live Hermes subagent a request belongs to."""
 
@@ -76,19 +89,20 @@ class Child:
             except Exception:  # display only
                 logger.debug("subagent progress callback failed", exc_info=True)
 
-    def _as_hermes_tool(self, call: Mapping[str, Any]) -> tuple[str, dict[str, Any], list[str]] | None:
-        """`agy`'s own edit or command, named the way Hermes' hooks know it: `(tool, args, edited paths)`."""
+    def _as_hermes_tool(self, call: Mapping[str, Any]) -> tuple[str, list[dict[str, Any]], list[str]] | None:
+        """`agy`'s own edit or command, the way Hermes' hooks know it: `(tool, args of each change, edited paths)`."""
         kind, args = str(call.get("kind") or "").lower(), call.get("args")
         args = args if isinstance(args, Mapping) else {}
         if kind == "execute" and args.get("CommandLine"):
-            return "terminal", {"command": str(args["CommandLine"])}, []
+            return "terminal", [{"command": str(args["CommandLine"])}], []
         path = args.get("Path") or next((loc.get("path") for loc in call.get("locations") or () if isinstance(loc, Mapping)), None)
         if kind != "edit" or not path:
             return None
         path = str(Path(self.workdir() or ".") / Path(str(path)).expanduser())
         if call.get("name") == "write_file":
-            return "write_file", {"path": path, "content": str(args.get("Content") or "")}, [path]
-        return "patch", {**args, "path": path}, [path]
+            return "write_file", [{"path": path, "content": str(args.get("Content") or "")}], [path]
+        changes = args.get("Edits") if isinstance(args.get("Edits"), list) and args["Edits"] else [args]
+        return "patch", [_as_patch(path, change) for change in changes], [path]
 
     def hook_block(self, call: Mapping[str, Any]) -> str | None:
         """Why a plugin's `pre_tool_call` hook refuses this edit or command; None lets it run."""
@@ -100,7 +114,10 @@ class Child:
 
         try:
             ids = tool_hook_ids(self._agent, self.subagent_id, str(call.get("toolCallId") or ""))
-            return _dispatch_pre_tool_call_hooks(action[0], action[1], **ids)[0]
+            for args in action[1]:
+                if reason := _dispatch_pre_tool_call_hooks(action[0], args, **ids)[0]:
+                    return reason
+            return None
         except Exception:  # Hermes' own loop also lets a call through when a hook breaks
             logger.debug("pre_tool_call hooks failed", exc_info=True)
             return None
@@ -112,7 +129,8 @@ class Child:
             return ""
         from agent.inline_tool_executors import apply_transform_tool_result, emit_terminal_post_tool_call
 
-        tool, args, edited = action
+        tool, changes, edited = action
+        args = changes[0] if len(changes) == 1 else _as_one(changes)
         if edited:
             before = {"success": True, "resolved_path": edited[0], "files_modified": edited}
             paths = getattr(self._agent, "_turn_file_mutation_paths", None)
