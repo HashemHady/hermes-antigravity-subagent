@@ -7,7 +7,7 @@ title: Antigravity Subagent (agy)
 repo: https://github.com/HashemHady/hermes-antigravity-subagent
 sha: "<40-CHARACTER-COMMIT-SHA>"
 subdir: antigravity-subagent
-version: "0.3.0"
+version: "0.3.1"
 maintainer: HashemHady
 tier: community
 category: automation
