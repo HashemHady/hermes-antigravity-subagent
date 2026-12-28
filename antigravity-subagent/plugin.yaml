@@ -1,0 +1,126 @@
+name: antigravity-subagent
+version: 0.3.0
+manifest_version: 2
+description: >-
+  Run native Hermes subagents in Google Antigravity's unmodified agy CLI on your Google AI plan:
+  background runs, live progress, steer/stop/continue, isolated worktrees and Hermes approvals.
+author: Hashem
+license: MIT
+tags:
+  - subagent
+  - delegation
+  - antigravity
+  - agy
+  - acp
+  - google-ai-pro
+requires_hermes: ">=1.1.2"
+optional_env:
+  - AGY_COMMAND
+platforms:
+  - macos
+  - linux
+  - windows
+external_dependencies:
+  - name: agy
+    check: "agy --version"
+    install: "https://antigravity.google/docs/getting-started?tab=cli"
+config_schema:
+  agy_command:
+    type: string
+    default: "agy"
+    label: Antigravity CLI command
+    description: Path or executable name for the official unmodified agy binary.
+  transport:
+    type: string
+    default: "headless"
+    choices: ["headless", "acp"]
+    label: Execution transport
+    description: >-
+      Used by the direct agy_delegate tool only; delegate_task subagents always use ACP. 'headless' runs
+      `agy -p --output-format stream-json` (supports --json-schema, --mode, --sandbox,
+      --conversation); 'acp' runs `agy acp` over JSON-RPC stdio.
+  default_model:
+    type: string
+    default: ""
+    label: Default Antigravity model
+    description: Optional default model passed via --model (leave empty to use agy's configured default).
+  default_effort:
+    type: string
+    default: ""
+    choices: ["", "none", "low", "medium", "high", "xhigh", "max"]
+    label: Default reasoning effort
+    description: Optional default reasoning effort passed via --effort.
+  implement_mode:
+    type: string
+    default: "accept-edits"
+    choices: ["accept-edits", "auto", "default", "dangerous"]
+    label: Execution mode for implement tasks
+    description: >-
+      Antigravity CLI execution mode for write-capable implement tasks. With the headless transport,
+      'accept-edits' can edit files but cannot run shell commands or tests; 'auto' also runs commands
+      agy judges safe and always enables --sandbox; 'dangerous' requires allow_dangerous: true.
+  use_sandbox:
+    type: bool
+    default: true
+    label: Enable OS terminal sandbox
+    description: Pass --sandbox to agy for OS-level containment when supported by the host.
+  hermes_tools:
+    type: bool
+    default: true
+    label: Let agy use Hermes skills and tools
+    description: >-
+      delegate_task subagents can find and use the Hermes skills, tools and MCP servers their toolsets allow.
+      What those return is sent to Google. Read-only subagents get read-only tools.
+  hermes_tools_exclude:
+    type: list
+    default: []
+    label: Skills and tools to keep from agy
+    description: Names or patterns, for example mcp__schedule__* or personal-*.
+  allow_dangerous:
+    type: bool
+    default: false
+    label: Allow --dangerously-skip-permissions
+    description: Explicit opt-in required before implement_mode 'dangerous' can pass --dangerously-skip-permissions.
+  require_approval:
+    type: bool
+    default: true
+    label: Ask before agy_delegate writes
+    description: Request Hermes approval before the direct agy_delegate tool runs a write-capable task.
+  ask_before_launch:
+    type: bool
+    default: false
+    label: Ask before launching delegate_task subagents
+    description: Off by default, like native Hermes subagents. Turn on to approve each write-capable agy launch.
+  default_worktree:
+    type: bool
+    default: false
+    label: Isolate implement tasks in git worktrees
+    description: Automatically create an isolated git worktree for implement tasks when inside a git repo.
+  allowed_roots:
+    type: list
+    default: []
+    label: Allowed working directory roots
+    description: Optional list of directory prefixes where agy subagents are allowed to run (empty = any existing dir).
+  timeout_seconds:
+    type: int
+    default: 600
+    label: Default task timeout (seconds)
+    description: Maximum wall-clock runtime per delegated agy subagent task before clean process-group termination.
+  extra_env_allowlist:
+    type: list
+    default: []
+    label: Extra environment variables to forward
+    description: Optional names of non-secret environment variables to forward into the sanitized agy child environment.
+  quota_cache_ttl_seconds:
+    type: int
+    default: 60
+    label: Quota cache TTL (seconds)
+    description: How long to cache read-only `agy usage --json` results.
+provides_tools:
+  - agy_delegate
+  - agy_quota
+  - agy_session
+provides_hooks:
+  - pre_tool_call
+provides_model_providers:
+  - provider

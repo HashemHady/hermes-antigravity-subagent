@@ -1,0 +1,43 @@
+# Ready-to-submit Hermes Plugin Catalog entry template.
+# Copy this file to `NousResearch/hermes-agent/plugin-catalog/antigravity-subagent.yaml`
+# and replace `repo`, `sha` (full 40-char commit SHA), `maintainer`, and `docs_url`
+# after pushing your public GitHub repository.
+name: antigravity-subagent
+title: Antigravity Subagent (agy)
+repo: https://github.com/HashemHady/hermes-antigravity-subagent
+sha: "<40-CHARACTER-COMMIT-SHA>"
+subdir: antigravity-subagent
+version: "0.3.0"
+maintainer: HashemHady
+tier: community
+category: automation
+requires_hermes: ">=1.1.2"
+docs_url: https://github.com/HashemHady/hermes-antigravity-subagent#readme
+readme: true
+platforms:
+  - macos
+description: >-
+  Runs native Hermes subagents in Google Antigravity's official, unmodified `agy` CLI on your Google AI plan, the
+  use Google's terms permit ("calling it as a tool or subagent from another harness"):
+  background runs, live tool progress, list/steer/stop/continue, worktree isolation, and Hermes'
+  own command checks. Adds two subagent provider entries (one read-only), a `delegation.backend:
+  antigravity` option, and the tools `agy_delegate`, `agy_session` and `agy_quota`.
+  Disclosure: spawns your separately installed `agy` under its own sign-in; task prompts, context and
+  the files `agy` reads are sent to Google on your account, as are skill names and descriptions and the
+  results of Hermes skills and tools it uses (`hermes_tools`, on by default; `hermes_tools_exclude`). Never reads Antigravity credentials,
+  `.env`, `auth.json` or OS keychains; Hermes secrets are stripped from the child environment.
+  Subagents launch without a prompt, like native ones (`ask_before_launch` turns one on). The provider refuses the main chat,
+  so it never acts as a raw model proxy. No telemetry, no self-updating code. Independent community
+  plugin, not affiliated with or endorsed by Google.
+known_issues:
+  - Requires the Antigravity CLI (`agy`), installed separately and signed in with `agy login`.
+  - The provider reads Hermes internals (`provider/host.py`) because the public SDK does not expose the running subagent to a model provider. A Hermes update can break it.
+  - Runs in-process only; not available under `plugins.isolation: host`.
+capabilities:
+  provides_tools:
+    - agy_delegate
+    - agy_quota
+    - agy_session
+  provides_hooks:
+    - pre_tool_call
+  requires_env: []

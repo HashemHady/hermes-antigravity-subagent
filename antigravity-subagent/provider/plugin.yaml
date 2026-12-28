@@ -1,0 +1,20 @@
+name: antigravity-subagent-provider
+kind: model-provider
+version: 0.3.0
+manifest_version: 2
+description: >-
+  Subagent-only provider entries for Google Antigravity (agy): one that can edit, one read-only.
+  Each delegated child is one unmodified agy session. The main chat and helper calls are refused.
+author: Hashem
+license: MIT
+requires_hermes: ">=1.1.2"
+optional_env:
+  - AGY_COMMAND
+platforms:
+  - macos
+  - linux
+  - windows
+external_dependencies:
+  - name: agy
+    check: "agy --version"
+    install: "https://antigravity.google/docs/getting-started?tab=cli"
